@@ -2435,7 +2435,8 @@ function host(){
   function ranked(){ const arr=plist().slice().sort((a,b)=>b.score-a.score||a.joined-b.joined); let r=0,prev=null; arr.forEach((p,i)=>{ if(p.score!==prev){r=i+1;prev=p.score;} p._rank=r; }); return arr; }
   function online(p){ const c=conns.get(p.pid); return !!(c&&c.open); }
 
-  if(!S) { S=fresh(); save(); }
+  const ROOM=(params.get("room")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+  if(!S||(ROOM&&S.code!==ROOM)) { S=fresh(ROOM||undefined); save(); }
   start();
 
   function start(){
@@ -2450,7 +2451,8 @@ function host(){
     peer.on("error",err=>{
       if(err.type==="unavailable-id"){
         idTries++; peer.destroy();
-        if(idTries<4){ setTimeout(start,2500); }
+        if(ROOM){ show(h("div",{class:"center"},h("h2",{text:"Խաղի կոդը դեռ զբաղված է"}),h("p",{class:"muted",text:"Փակեք խաղի մյուս ներդիրները։ Կրկին փորձում ենք…"}))); setTimeout(start,4000); }
+        else if(idTries<4){ setTimeout(start,2500); }
         else { S=fresh(); save(); idTries=0; start(); }
         return;
       }
